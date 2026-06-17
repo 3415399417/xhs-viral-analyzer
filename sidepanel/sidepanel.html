@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>小红书爆款分析</title><link rel="stylesheet" href="sidepanel.css"></head>
+<body>
+<div class="app">
+  <header class="header">
+    <span class="header-icon">📊</span>
+    <h1>红势</h1>
+    <span id="quotaBadge" class="quota-badge">10/10</span>
+    <button id="pasteToggle" class="paste-toggle">📝 粘贴</button>
+  </header>
+
+  <div id="apiKeyNotice" class="api-key-notice hidden">
+    <div>
+      <strong>请先设置 API Key</strong>
+      <span>在设置页填写 DeepSeek API Key 后才能使用分析功能。</span>
+    </div>
+    <button id="apiKeySettingsBtn" type="button">去设置</button>
+  </div>
+
+  <!-- 分析篮 -->
+  <div id="basketBar" class="basket-bar hidden">
+    <span class="basket-icon">🧺</span>
+    <span class="basket-label">分析篮 (<span id="basketCount">0</span>)</span>
+    <button id="basketClearBtn" class="basket-clear-btn" type="button">清空</button>
+    <button id="basketBtn" class="basket-analyze-btn" disabled>分析</button>
+  </div>
+  <div id="basketList" class="basket-list hidden"></div>
+
+  <!-- 手动输入 -->
+  <div id="manualInput" class="manual-input hidden">
+    <textarea id="textInput" placeholder="粘贴小红书笔记内容到这里..."></textarea>
+  </div>
+
+  <!-- 内容预览 -->
+  <div id="previewArea" class="preview-area hidden">
+    <div class="preview-label">📋 笔记原文</div>
+    <div class="preview-content" id="previewContent"></div>
+  </div>
+
+  <!-- Pro 图文笔记分析 -->
+  <section id="ocrPanel" class="ocr-panel">
+    <div class="ocr-head">
+      <div>
+        <span class="pro-badge">PRO</span>
+        <strong>图文笔记分析</strong>
+      </div>
+      <span class="ocr-hint">上传/粘贴截图识别图片文字，单图建议小于 1MB</span>
+    </div>
+    <div id="ocrDropZone" class="ocr-drop">
+      <input id="ocrFileInput" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+      <button id="ocrUploadBtn" class="btn btn-outline" type="button">上传图片</button>
+      <span>也可以拖拽图片，或复制截图后按 Ctrl+V</span>
+    </div>
+    <div id="ocrImageList" class="ocr-image-list hidden"></div>
+    <div class="ocr-actions">
+      <button id="ocrRunBtn" class="btn btn-outline" type="button" disabled>识别全部图片</button>
+      <button id="ocrUseBtn" class="btn btn-outline" type="button" disabled>用图片文字分析</button>
+    </div>
+    <textarea id="ocrTextOutput" class="ocr-text hidden" placeholder="图片文字识别结果会显示在这里，可手动修正后再分析。"></textarea>
+  </section>
+
+  <!-- === 排行榜模式 === -->
+  <div id="rankingArea" class="ranking-area hidden">
+    <div class="ranking-header">
+      <span>🔥 搜索结果分析</span>
+      <span class="ranking-count" id="rankingCount"></span>
+    </div>
+    <div class="ranking-list" id="rankingList"></div>
+    <div class="ranking-actions">
+      <button id="selectAllBtn" class="btn btn-outline">全选前5</button>
+      <button id="batchAnalyzeBtn" class="btn btn-primary" disabled>✨ 批量分析</button>
+    </div>
+  </div>
+
+  <!-- 单篇分析按钮 -->
+  <div id="singleAction" class="action-bar hidden">
+    <button id="analyzeBtn" class="btn btn-primary" disabled>✨ 分析爆款结构</button>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingArea" class="loading-area hidden">
+    <div class="spinner"></div>
+    <span id="loadingText">AI 正在分析...</span>
+    <span id="loadingSub" class="loading-sub"></span>
+  </div>
+
+  <!-- 结果区 -->
+  <div id="resultArea" class="result-area hidden">
+    <div class="result-header">
+      <span class="result-title" id="resultTitle">爆款评分</span>
+      <span id="cacheBadge" class="cache-badge hidden">⚡ 缓存</span>
+    </div>
+
+    <div id="singleResult" class="hidden">
+      <div class="score-section">
+        <div class="score-circle">
+          <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fill" cx="50" cy="50" r="42" id="scoreArc"/></svg>
+          <span class="score-value" id="scoreValue">--</span>
+        </div>
+        <div class="score-details" id="scoreDetails"></div>
+      </div>
+      <div class="info-row"><span class="info-label">类型</span><span class="info-value" id="typeValue">--</span></div>
+      <div class="section-title">结构拆解</div>
+      <div class="structure-cards" id="structureCards"></div>
+      <div class="section-title">🔥 爆款因子</div>
+      <div class="triggers" id="triggersList"></div>
+      <div class="section-title">复刻建议</div>
+      <div class="replication-card" id="replicationCard"></div>
+      <div class="section-title">📝 改写模板</div>
+      <div class="template-card" id="templateCard"></div>
+    </div>
+
+    <div id="batchResult" class="hidden">
+      <div class="batch-report" id="batchReport"></div>
+    </div>
+
+    <div class="result-actions">
+      <button id="addBasketBtn" class="btn btn-outline hidden">📥 加入分析篮</button>
+      <button id="copyBtn" class="btn btn-outline" disabled>📋 复制</button>
+      <button id="newBtn" class="btn btn-outline hidden">🔄 重新分析</button>
+    </div>
+  </div>
+
+  <div id="errorArea" class="error-area hidden"><div class="error-card" id="errorMessage"></div></div>
+  <footer class="footer">Ctrl+Shift+X · Powered by DeepSeek</footer>
+</div>
+<script type="module" src="sidepanel.js"></script>
+</body>
+</html>
